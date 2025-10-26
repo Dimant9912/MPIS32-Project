@@ -1,0 +1,115 @@
+#------------------------------
+#DIMITRIOS ANTONIOU p3230011
+#GIORGOS ZERVAS p3230330   
+#file: Homework3
+#------------------------------
+
+.text
+.globl __start
+
+ __start:
+
+		jal readArray
+		jal displayArray
+		jal sortArray
+                jal displayArray
+		jal exit
+		
+    		
+		
+readArray:	
+		la $t3, array		#load at register 3 , the array
+		li $t1, 5		#numbers for reading
+		
+
+readLoop:	
+		li $v0, 4		
+    		la $a0, prompt
+   		syscall
+
+		li $v0, 5
+		syscall
+		sw $v0, ($t3)		#save at array
+		addi $t3, $t3, 4	#increase pointer
+		addi $t1, $t1, -1
+		bnez $t1, readLoop	#again if $t1!=0
+
+
+
+		jr $ra			#return to main programm
+
+displayArray:
+		la $t3, array		#load at register 3 , the array
+		li $t1, 5 		#numbers for printing
+		
+
+		li $v0, 4		#print message
+		la $a0, prompt1
+		syscall
+displayLoop:
+
+		lw $a0, 0($t3)		#load the integer at $a0
+		li $v0, 1		#print the integer
+		syscall
+
+		li $v0, 4		#print new line
+		la $a0, newline
+		syscall
+
+		addi $t3, $t3, 4
+		addi $t1,$t1,-1
+		bnez $t1,displayLoop    #Repeat if $t1 !=0
+
+
+		jr $ra			#return to main programm
+
+
+sortArray:
+
+		la $t0,array
+		li $t2 , 5		#Array size
+		
+
+		
+sortOuter:
+		
+		li $t1, 4	        #outer loop 
+		la $t3, array  		# Load base address of array , reset the pointer
+	       
+
+sortInner:
+
+		lw $t4, 0($t3)           #Load current element
+		lw $t5, 4($t3)		 #Load next element
+
+		
+		bge $t4, $t5, noSwap	 #if current is smaller or same, no swap
+                sw $t5, 0($t3)           #swap   
+    		sw $t4, 4($t3)		 #swap
+
+noSwap:
+                addi $t3, $t3, 4
+                addi $t1, $t1, -1
+                bnez $t1, sortInner      #repeat Innerloop
+
+                addi $t2, $t2, -1
+                bnez $t2, sortOuter
+
+                jr $ra                   #return to main programm
+
+
+		
+
+exit:
+		li $v0,10
+		syscall
+
+		
+		
+   
+.data
+.align 2 
+prompt:    .asciiz "Give integer: "
+prompt1:   .asciiz "The numbers are : "
+newline:   .asciiz "\n"
+array:     .space 20  #  (5 x 4 bytes)
